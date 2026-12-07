@@ -86,7 +86,6 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 
 <header class="band">
 <div class="wrap">
-<div class="meta">기획정의서 · 초안 v0.3 · 2026-12-07 · 대상: 네이버 기획·FE · 원문: <a href="https://nuuainc.atlassian.net/wiki/x/jACMGg">[협의] 거래제한 시간 대응안</a> (v11)</div>
 <h1>거래 제한 시간(23:50~00:10) 대응 기획정의서</h1>
 <div class="top">
 <div data-table="overview"></div>
@@ -99,7 +98,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 </div>
 <ul class="rec">
 <li>①안 권고 사유: 정보 입력 전 안내 → 입력 완료 후 차단 건 감소</li>
-<li>공통: 환불·재발행 요청 허용, VOID 차단</li>
+<li>공통: 환불·재발행 요청 허용, VOID 거래 제한 차단</li>
 </ul>
 </div>
 </div>
@@ -107,7 +106,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 </header>
 
 <nav class="scroll" aria-label="섹션">
-<div class="navin"><a href="#summary">요약</a><a href="#scope">개요·용어</a><a href="#roles">역할 분담</a><a href="#matrix">기능별 기준</a><a href="#flow-a">흐름 A 예약</a><a href="#flow-b">흐름 B 결제</a><a href="#flow-c">흐름 C 취소·환불</a><a href="#time">경계 시각</a><a href="#screens">화면별 정의</a><a href="#msgs">안내 문구</a><a href="#spec">응답 스펙</a><a href="#open">미정 사항</a><a href="#check">FE 체크리스트</a></div>
+<div class="navin"><a href="#summary">요약</a><a href="#scope">개요</a><a href="#roles">역할 분담</a><a href="#matrix">기능별 기준</a><a href="#flow-a">흐름 A 예약</a><a href="#flow-b">흐름 B 결제</a><a href="#flow-c">흐름 C 취소·환불</a><a href="#time">경계 시각</a><a href="#screens">화면별 정의</a><a href="#msgs">안내 문구</a><a href="#spec">응답 스펙</a><a href="#open">미정 사항</a><a href="#check">FE 체크리스트</a></div>
 </nav>
 
 <main>
@@ -118,11 +117,8 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 </div></section>
 
 <section class="band" id="scope"><div class="wrap">
-<h2>2. 개요·용어</h2>
-<h3>범위</h3>
+<h2>2. 개요</h2>
 <div data-table="scope"></div>
-<h3>용어</h3>
-<div data-table="terms"></div>
 </div></section>
 
 <section class="band" id="roles"><div class="wrap">
@@ -146,14 +142,14 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 
 <section class="band" id="flow-b"><div class="wrap">
 <h2>6. 흐름 B. 결제 → 발권</h2>
-<p class="sub">국제선 결제 전 금액 확인 필수. 결제 차단은 승인 전 처리 → 결제 미승인</p>
-<figure><div id="fb"></div><figcaption>23:50 이전 접수 발권: 제한 시간 중 계속 처리. 제한 시간 중 차단된 결제: 발권 실패 Push 미발송 → 결제 API 차단 응답 기준 처리</figcaption></figure>
+<p class="sub">결제 차단 시 [M3] → 결제 전 화면 복귀 → 제한 종료 후 재결제 시점에 TL 확인. TL 만료 자동 취소는 별도 흐름</p>
+<figure><div id="fb"></div><figcaption>23:50 이전 접수 발권: 제한 시간 중 계속 처리. 제한 시간 중 차단된 결제: 발권 실패 Push 미발송 → 결제 API 차단 응답 기준 처리. TL 만료는 제한 시간 여부와 무관하게 누아가 자동 취소·Push</figcaption></figure>
 </div></section>
 
 <section class="band" id="flow-c"><div class="wrap">
 <h2>7. 흐름 C. 취소(VOID)·환불·재발행</h2>
-<p class="sub">좌: 예약 상세 “취소” 버튼(VOID) / 우: 환불·재발행 요청</p>
-<figure><div id="fc"></div><figcaption>무료환불 대상 취소: 판정 방식 확정 전까지 alert 대신 1:1 문의 접수, 여행사가 고객 요청 시각 기준 처리</figcaption></figure>
+<p class="sub">위: 예약 상세 “취소” 버튼(VOID) 응답별 처리 / 아래: 환불·재발행 요청</p>
+<figure><div id="fc"></div><figcaption>VOID 응답 구분 코드, 무료환불 대상 판정 방식, 1:1 문의 안내 대상 오류 코드·응답 기준: 누아 확인 후 공유(Q13·Q4·Q5)</figcaption></figure>
 </div></section>
 
 <section class="band" id="time"><div class="wrap">
@@ -200,18 +196,20 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 <ul>
 <li>기기 시각 판정 없이 누아 차단 응답 코드로 분기</li>
 <li>①안 선택 시 OfferPrice 차단 응답 처리 [M1]</li>
-<li>OrderCreate 차단 응답 처리 [M2]: 입력값 유지, 오퍼 유효시간 기준 재요청·재검색 분기</li>
+<li>OrderCreate 차단 응답 처리 [M2]: 오퍼 유효시간 기준 재요청·재검색 분기</li>
+<li>예약자·탑승객 입력값 유지 <span class="t pr">네이버 협의 후 적용</span></li>
 <li>국제선 결제 전 reprice 호출, 금액 변동 시 항목별 안내·동의 [M6]</li>
 <li>결제 차단 응답 [M3]: 결제 전 화면 복귀. 발권 실패 Push 대기 없음</li>
-<li>VOID 차단 응답 [M4]: 지정 문구 alert</li>
-<li>환불·재발행 자동 처리 오류 코드 [M5]: 1:1 문의 연결</li>
-<li>TL 만료 Push: 제한 시간 중에도 수신, 기존 처리 유지</li>
+<li>제한 종료 후 재결제 시점에 TL 확인: 유효 → reprice, 변동 시 동의 후 결제 재요청 / 만료 → 결제 불가</li>
+<li>TL 만료 Push: 제한 시간 중에도 수신. 제한 종료 대기와 별도로 예약 상태 반영</li>
+<li>VOID 응답별 분기: 거래 제한 차단 [M4] / VOID 가능 시간 경과 [M7] / 무료환불 대상 [M8] <span class="t tbd">구분 코드 Q13</span></li>
+<li>제한 시간 중 1:1 문의 안내 대상 오류 [M5]: 재시도 없이 1:1 문의 <span class="t tbd">코드·기준 Q5</span></li>
 </ul>
 </div></section>
 </main>
 
 <footer class="band"><div class="wrap">
-초안 v0.3 · 원문 “[협의] 거래제한 시간 대응안” v11 기준 · <span class="t pr">제안</span> 항목은 원문 외 내용으로 협의 전 미확정
+초안 v0.4 · 원문 “[협의] 거래제한 시간 대응안” v11 기준 · <span class="t pr">제안</span> 항목은 원문 외 내용으로 협의 전 미확정
 </div></footer>
 
 <script src="../assets/table-render.js"></script>
@@ -225,10 +223,11 @@ function draw(el,id,W,H,label,N,E){
     const pts=e.p.map(q=>q.join(',')).join(' ');
     let t='';
     if(e.l){const [x,y,a]=e.l;t=`<text x="${x}" y="${y}" font-size="12" text-anchor="${a||'middle'}" class="el">${esc(e.t)}</text>`}
-    return `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah-${id})"/>${t}`;
+    return `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4" ${e.na?'':`marker-end="url(#ah-${id})"`}/>${t}`;
   }).join('');
   s+=N.map(n=>{
     const [k,x,y,w,h,txt]=n;let sh;
+    if(k==='grp')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4"/><text x="${x+14}" y="${y+22}" font-size="12.5" font-weight="700">${esc(txt)}</text>`;
     if(k==='d')sh=`<polygon points="${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}" class="n-d" stroke-width="1.4"/>`;
     else sh=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${k==='t'?h/2:6}" class="${cls[k]}" stroke-width="${k==='bl'?2:1.4}"/>`;
     const L=txt.split('\n');
@@ -273,7 +272,8 @@ draw(document.getElementById('fa'),'a',720,850,'운임 상세에서 예약 생�
  {p:[[230,583],[230,612]],t:'아니오',l:[240,601,'start']},
  {p:[[230,652],[230,680]]}
 ]);
-draw(document.getElementById('fb'),'b',720,890,'결제 요청부터 발권까지의 흐름. 국제선은 reprice로 금액을 확인하고, 제한 시간 중 결제는 승인 전에 차단된다.',[
+draw(document.getElementById('fb'),'b',720,1210,'결제 요청부터 발권까지의 흐름. 제한 시간 중 결제는 승인 전에 차단되고, 제한 종료 후 재결제 시점에 TL을 확인한다. TL 만료 자동 취소는 별도 흐름.',[
+ ['grp',30,1080,660,110,'별도 흐름: TL 만료 (제한 시간 중 포함, 시각 무관)'],
  ['t',230,40,240,40,'결제 진입 (RESERVED · TL 이내)'],
  ['d',230,125,200,70,'국제선인가?'],
  ['fe',230,212,240,46,'reprice 호출\n/order/reshop/reprice'],
@@ -284,12 +284,17 @@ draw(document.getElementById('fb'),'b',720,890,'결제 요청부터 발권까지
  ['fe',230,470,240,40,'결제 요청'],
  ['d',230,570,260,96,'결제 요청 수신 시각이\n제한 시간인가?'],
  ['bl',560,570,230,52,'누아: 결제 승인 전 차단\n(발권 실패 Push 없음)'],
- ['fe',560,660,230,52,'안내 문구 [M3]\n결제 전 화면으로 복귀'],
- ['d',560,755,200,70,'결제 시한(TL)\n남아 있나?'],
- ['t',560,840,230,40,'제한 종료 후 재결제'],
- ['t',230,840,240,48,'예약 자동 취소\n누아 → 네이버 Push'],
+ ['fe',560,660,230,52,'안내 [M3]\n결제 전 화면으로 복귀'],
+ ['fe',560,745,230,46,'제한 종료 후\n재결제 시도'],
+ ['d',560,840,220,80,'재결제 시점에\nTL 유효한가?'],
+ ['fe',560,940,230,52,'reprice 금액 확인\n변동 시 안내·동의 [M6]'],
+ ['t',560,1030,230,40,'결제 재요청 → 결제 요청'],
+ ['t',230,840,240,52,'결제 불가\n예약 자동 취소됨 (아래 흐름)'],
  ['nu',230,670,240,40,'누아: 결제 승인 · 발권'],
- ['t',230,745,240,52,'발권 완료\n(실패 시 기존 기준 후속 처리)']
+ ['t',230,745,240,52,'발권 완료\n(실패 시 기존 기준 후속 처리)'],
+ ['t',135,1150,180,40,'TL 만료'],
+ ['nu',350,1150,200,40,'누아: 자동 취소 · Push'],
+ ['fe',565,1150,190,40,'예약 상태 취소 반영']
 ],[
  {p:[[230,60],[230,90]]},
  {p:[[130,125],[60,125],[60,470],[110,470]],t:'아니오',l:[66,115,'start']},
@@ -303,34 +308,50 @@ draw(document.getElementById('fb'),'b',720,890,'결제 요청부터 발권까지
  {p:[[230,490],[230,522]]},
  {p:[[360,570],[445,570]],t:'예',l:[402,560]},
  {p:[[560,596],[560,634]]},
- {p:[[560,686],[560,720]]},
- {p:[[560,790],[560,820]],t:'예',l:[570,808,'start']},
- {p:[[460,755],[400,755],[400,840],[350,840]],t:'아니오',l:[408,800,'start']},
+ {p:[[560,686],[560,722]]},
+ {p:[[560,768],[560,800]]},
+ {p:[[560,880],[560,914]],t:'예',l:[570,900,'start']},
+ {p:[[560,966],[560,1010]]},
+ {p:[[450,840],[350,840]],t:'아니오 (만료)',l:[400,830]},
  {p:[[230,618],[230,650]],t:'아니오',l:[240,637,'start']},
- {p:[[230,690],[230,719]]}
+ {p:[[230,690],[230,719]]},
+ {p:[[225,1150],[250,1150]]},
+ {p:[[450,1150],[470,1150]]}
 ]);
-draw(document.getElementById('fc'),'c',900,380,'취소(VOID)는 제한 시간 중 차단되어 alert를 띄우고, 환불·재발행은 접수되며 자동 처리 오류 시 1:1 문의로 안내한다.',[
- ['t',150,40,220,40,'“취소” 클릭 (VOID 요청)'],
- ['d',150,135,200,76,'제한 시간인가?'],
- ['t',385,135,140,40,'기존 VOID 처리'],
- ['bl',150,232,220,52,'누아: ‘VOID 가능\n시간 아님’ 응답'],
- ['fe',150,320,220,52,'alert 노출 [M4]\n시스템 점검 안내'],
- ['t',610,40,220,40,'환불·재발행 요청'],
- ['nu',610,115,220,46,'누아: 정상 접수\n(제한 시간 영향 없음)'],
- ['d',610,215,220,80,'자동 처리 중\n오류 발생?'],
- ['t',820,215,140,40,'자동 처리 완료'],
- ['fe',610,320,220,52,'재시도 없이 1:1 문의 안내\n[M5] · 오류 코드 미정']
+draw(document.getElementById('fc'),'c',820,810,'취소(VOID)는 누아 응답 유형에 따라 거래 제한 차단, VOID 가능 시간 경과, 무료환불 대상으로 나뉘어 처리되고, 환불·재발행은 접수되며 제한 시간 중 1:1 문의 안내 대상 오류는 재시도 없이 1:1 문의로 안내한다.',[
+ ['t',410,40,240,40,'“취소” 클릭 (VOID 요청)'],
+ ['d',410,135,320,90,'누아 VOID 응답 유형은?\n(구분 코드: 누아 확인 후 공유)'],
+ ['nu',110,270,180,52,'정상 응답'],
+ ['bl',310,270,180,52,'거래 제한\nVOID 차단'],
+ ['bl',510,270,180,52,'VOID 가능\n시간 경과'],
+ ['bl',710,270,180,52,'발권 후 24시간 이내\n무료환불 대상'],
+ ['t',110,360,180,52,'VOID 완료'],
+ ['fe',310,360,180,52,'시스템 점검\nalert [M4]'],
+ ['fe',510,360,180,52,'화면 처리 기준\n확인 필요 [M7]'],
+ ['fe',710,360,180,52,'1:1 문의 접수 [M8]\n(자동 처리 적용 전)'],
+ ['t',410,470,240,40,'환불·재발행 요청'],
+ ['nu',410,545,240,46,'누아: 정상 접수\n(제한 시간 영향 없음)'],
+ ['d',410,650,320,96,'제한 시간 중 1:1 문의\n안내 대상 오류인가?'],
+ ['t',720,650,140,40,'기존 처리'],
+ ['fe',410,760,320,52,'재시도 없이 1:1 문의 [M5]\n대상 코드·기준: 누아 확인 후 공유']
 ],[
- {p:[[150,60],[150,97]]},
- {p:[[250,135],[315,135]],t:'아니오',l:[282,126]},
- {p:[[150,173],[150,206]],t:'예',l:[160,192,'start']},
- {p:[[150,258],[150,294]]},
- {p:[[610,60],[610,92]]},
- {p:[[610,138],[610,175]]},
- {p:[[720,215],[750,215]],t:'아니오',l:[735,206]},
- {p:[[610,255],[610,294]],t:'예',l:[620,277,'start']}
+ {p:[[410,60],[410,90]]},
+ {p:[[410,180],[410,208]],na:true},
+ {p:[[110,208],[710,208]],na:true},
+ {p:[[110,208],[110,244]]},
+ {p:[[310,208],[310,244]]},
+ {p:[[510,208],[510,244]]},
+ {p:[[710,208],[710,244]]},
+ {p:[[110,296],[110,334]]},
+ {p:[[310,296],[310,334]]},
+ {p:[[510,296],[510,334]]},
+ {p:[[710,296],[710,334]]},
+ {p:[[410,490],[410,522]]},
+ {p:[[410,568],[410,602]]},
+ {p:[[570,650],[650,650]],t:'아니오',l:[610,641]},
+ {p:[[410,698],[410,734]],t:'예',l:[420,718,'start']}
 ]);
-document.querySelector('#fc svg').insertAdjacentHTML('afterbegin','<line x1="480" y1="10" x2="480" y2="370" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>');
+document.querySelector('#fc svg').insertAdjacentHTML('afterbegin','<line x1="20" y1="425" x2="800" y2="425" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>');
 
 // 경계 시각 타임라인
 {

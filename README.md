@@ -7,8 +7,8 @@
 | 경로 | 내용 |
 | --- | --- |
 | `docs/index.html` | 문서 목록 |
-| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버 FE용), 초안 v0.3. 본문·흐름도 |
-| `docs/trade-restriction/content.json` | 같은 문서의 표 데이터 14개 |
+| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버 FE용), 초안 v0.4. 본문·흐름도 |
+| `docs/trade-restriction/content.json` | 같은 문서의 표 데이터 13개 |
 | `docs/assets/table-render.js` | 표 데이터 → 표 렌더러 (공통 열 규칙) |
 | `schema/content.schema.json` | 표 데이터 스키마 |
 | `tests/docs.spec.ts` | Playwright 화면 검수 |
