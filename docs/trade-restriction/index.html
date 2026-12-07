@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>거래 제한 시간 대응 기획정의서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 기획정의서. 개조식, 수식어 없이.
+   IDEA: 사내 화면설계서. 흰 바탕, 표 중심, 흐름도 보조.
+   PICTURE: 안별 차단 비교표, 흐름도 3개, 경계 시각 타임라인.
+   COLOUR and TYPE: 흰 바탕·네이비 글자, 차단만 오렌지. Noto Sans KR.
+   LAYOUT: 1단 본문 최대 1080px, 표 열 폭 고정. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#55667c,#9fb2c8);
+--line:light-dark(#dde4ec,#24384f);--card:light-dark(#f5f7fa,#102236);
+--sky:#4fb3e8;--skyf:light-dark(#e8f4fb,#12344d);--org:#ff7a1a;--orgf:light-dark(#fff1e6,#3a2414);--orgt:light-dark(#b84d00,#ffb27a);
+--ok:light-dark(#1f6f4a,#7fd6a8);--okf:light-dark(#e6f5ed,#123326);--tbd:light-dark(#6b4fb8,#c4b2ff);--tbdf:light-dark(#efeafc,#261d40);--nf:light-dark(#eef1f5,#17293d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:40px max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+header.band{padding-top:36px;padding-bottom:32px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;margin:8px 0 20px;letter-spacing:-.01em}
+.meta{font-size:13.5px;color:var(--mute)}
+.meta a{color:inherit}
+h2{font-size:22px;line-height:1.3;margin:0 0 14px}
+h3{font-size:16.5px;margin:28px 0 10px}
+h3:first-of-type{margin-top:6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55;margin:0}
+@media(min-width:601px){table{table-layout:fixed}}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;background:var(--card);white-space:nowrap;border-top:1px solid var(--line)}
+td:first-child{font-weight:500}
+td.c,th.c{text-align:center}
+.t{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;white-space:nowrap;line-height:1.75}
+.t+.t{margin-left:4px}
+.t.ok{background:var(--okf);color:var(--ok)}.t.tbd{background:var(--tbdf);color:var(--tbd)}.t.pr{background:var(--skyf);color:light-dark(#0f5c88,#9fd8f6)}
+.cmp{border:1px solid var(--line);border-radius:10px;padding:16px 18px 14px}
+.cmp h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:96px repeat(5,minmax(0,1fr));gap:6px;font-size:14px}
+.grid>div{display:flex;flex-direction:column;justify-content:center;min-height:50px}
+.grid .h{min-height:0;justify-content:flex-end;align-items:center;text-align:center;font-weight:700;font-size:12.5px;color:var(--mute);line-height:1.35;padding:0 2px 4px}
+.grid .rl{font-weight:700;line-height:1.3}
+.grid .rl small{font-weight:500;font-size:12px;color:var(--mute)}
+.cl{border-radius:6px;align-items:center;text-align:center;line-height:1.3;padding:6px 4px}
+.cl.a{background:var(--okf);color:var(--ok)}.cl.b{background:var(--orgf);color:var(--orgt);font-weight:700}.cl.n{background:var(--nf);color:var(--mute)}
+.cl small{font-weight:500;font-size:11.5px;margin-top:2px}
+.rec{margin:12px 0 0;padding:0;font-size:14px;list-style:none}
+.rec li{margin:2px 0}
+.top{display:grid;gap:20px}
+.kv{width:100%}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.scroll a{color:var(--ink);text-decoration:none;font-size:13.5px;padding:5px 10px;border-radius:6px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--sky);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+.note{background:var(--card);border-left:3px solid var(--sky);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0 0;font-size:14.5px}
+.note.w{border-color:var(--org)}
+figure{margin:12px 0 0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink);max-width:900px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin:0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1.5px solid}
+.n-fe{fill:var(--bg);stroke:currentColor}.n-nu{fill:var(--skyf);stroke:var(--sky)}.n-bl{fill:var(--orgf);stroke:var(--org)}.n-d{fill:var(--card);stroke:currentColor}.n-t{fill:var(--card);stroke:var(--mute)}
+svg text{fill:currentColor;font-family:"Noto Sans KR",sans-serif}
+.el{fill:var(--mute)}
+code{font-size:.92em;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.gap{margin-top:16px}
+footer{color:var(--mute);font-size:13.5px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
+@media(max-width:700px){.grid{grid-template-columns:64px repeat(5,minmax(0,1fr));font-size:12px;gap:4px}.cl{padding:6px 2px}.cl small{font-size:10.5px}.grid .h{font-size:11px}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:12px;font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<div class="meta">기획정의서 · 초안 v0.2 · 2026-12-07 · 대상: 네이버 기획·FE · 원문: <a href="https://nuuainc.atlassian.net/wiki/x/jACMGg">[협의] 거래제한 시간 대응안</a> (v11)</div>
+<h1>거래 제한 시간(23:50~00:10) 대응 기획정의서</h1>
+<div class="top">
+<table class="stack kv">
+<colgroup><col style="width:140px"><col></colgroup>
+<thead><tr><th>구분</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td>판정</td><td>누아 수신 시각 기준. 제한 대상 요청에 차단 응답 회신</td></tr>
+<tr><td>네이버 FE</td><td>차단 응답 기준으로 안내 문구 노출, 지정 화면 복귀</td></tr>
+<tr><td>결정 필요</td><td>OfferPrice 차단 여부(①안 / ②안)</td></tr>
+</tbody></table>
+<div class="cmp" role="table" aria-label="안별 단계 차단 비교">
+<h2>차단 범위 비교</h2>
+<div class="grid">
+<div class="h"></div><div class="h">항공편 검색<br>AirShopping</div><div class="h">운임 상세<br>OfferPrice</div><div class="h">정보 입력<br>네이버 화면</div><div class="h">예약 생성<br>OrderCreate</div><div class="h">결제·발권</div>
+<div class="rl">①안<small>누아 권고</small></div><div class="cl a">허용</div><div class="cl b">차단<small>안내 시점</small></div><div class="cl n">진입 불가</div><div class="cl b">차단</div><div class="cl b">차단</div>
+<div class="rl">②안</div><div class="cl a">허용</div><div class="cl a">허용</div><div class="cl a">입력 가능</div><div class="cl b">차단<small>안내 시점</small></div><div class="cl b">차단</div>
+</div>
+<ul class="rec">
+<li>①안 권고 사유: 정보 입력 전 안내 → 입력 완료 후 차단 건 감소</li>
+<li>공통: 환불·재발행 요청 허용, VOID 차단</li>
+</ul>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="섹션">
+<a href="#summary">요약</a><a href="#scope">개요·용어</a><a href="#roles">역할 분담</a><a href="#matrix">기능별 기준</a><a href="#flow-a">흐름 A 예약</a><a href="#flow-b">흐름 B 결제</a><a href="#flow-c">흐름 C 취소·환불</a><a href="#time">경계 시각</a><a href="#screens">화면별 정의</a><a href="#msgs">안내 문구</a><a href="#spec">응답 스펙</a><a href="#open">미정 사항</a><a href="#check">FE 체크리스트</a>
+</nav>
+
+<main>
+<section class="band" id="summary"><div class="wrap">
+<h2>1. 요약</h2>
+<p class="sub"><span class="t ok">확정</span> 원문 기준 · <span class="t pr">제안</span> 원문 외, 협의 필요 · <span class="t tbd">미정</span> 회신 대기</p>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col style="width:120px"></colgroup>
+<thead><tr><th>구분</th><th>내용</th><th>상태</th></tr></thead><tbody>
+<tr><td>판정 기준</td><td>누아 API 수신 시각. 고객 기기 시각·화면 진입 시각 무관</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>허용</td><td>AirShopping, 환불 요청, 재발행 요청</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>차단</td><td>OrderCreate, 결제·발권, VOID</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>선택</td><td>OfferPrice: ①안 차단(누아 권고) / ②안 허용</td><td><span class="t tbd">네이버 회신</span></td></tr>
+<tr><td>결제 전 금액 확인</td><td>국제선 결제 요청 전 <code>/order/reshop/reprice</code> 호출<br>자정 이후 세금 등 변동 가능, 결제 API 금액 변동 미검증</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>누아 공유 예정</td><td>응답 코드·HTTP 상태·메시지, 재시도 가능 시각, 무료환불 판정 기준, 환불·재발행 오류 코드, 적용 일정</td><td><span class="t tbd">미정</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="scope"><div class="wrap">
+<h2>2. 개요·용어</h2>
+<h3>범위</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col></colgroup>
+<thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>
+<tr><td>배경</td><td>마리트 일일 거래 제한(23:50~00:10). 예약·결제·발권·VOID 처리 불가</td></tr>
+<tr><td>대상 여행사</td><td>마리트. 여행사별 제한 시간 상이 가능 → 화면 문구에 시각 고정 표기 제외(VOID alert는 원문 지정 문구)</td></tr>
+<tr><td>대상 화면</td><td>운임 상세, 예약자·탑승객 정보 입력, 결제, 예약 상세(미결제·취소·환불·재발행)</td></tr>
+<tr><td>변경 없음</td><td>항공편 검색 결과, 환불·재발행 요청 접수</td></tr>
+<tr><td>범위 외</td><td>제한 시간 사전 안내(배너·공지 등). 네이버 판단</td></tr>
+</tbody></table>
+<h3>용어</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col></colgroup>
+<thead><tr><th>용어</th><th>정의</th></tr></thead><tbody>
+<tr><td>거래 제한 시간</td><td>23:50~00:10. 누아 수신 시각 기준</td></tr>
+<tr><td>AirShopping</td><td>항공편 검색 API</td></tr>
+<tr><td>OfferPrice</td><td>선택 일정 운임·규정 조회 API(운임 상세)</td></tr>
+<tr><td>오퍼 유효시간</td><td>OfferPrice 오퍼로 예약 요청 가능한 시간. 항공사별 상이, OfferPrice 응답에 포함</td></tr>
+<tr><td>OrderCreate</td><td>예약 생성 API. 성공 시 미결제(RESERVED)</td></tr>
+<tr><td>TL</td><td>결제 시한(Ticketing Limit). 만료 시 자동 취소, 누아 → 네이버 Push</td></tr>
+<tr><td>reprice</td><td><code>/order/reshop/reprice</code>. 결제 전 금액 재확인 API</td></tr>
+<tr><td>VOID</td><td>발권 당일 취소. 예약 상세 “취소” 버튼</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+<h2>3. 역할 분담</h2>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col><col style="width:150px"></colgroup>
+<thead><tr><th>항목</th><th>누아</th><th>네이버 FE</th><th>상태</th></tr></thead><tbody>
+<tr><td>제한 시간 판정</td><td>요청 수신 시각 기준 판정</td><td>직접 판정 없음. 응답 기준 분기</td><td><span class="t ok">누아 확정</span><br><span class="t pr">FE 제안</span></td></tr>
+<tr><td>차단</td><td>제한 대상 API에 차단 전용 응답</td><td>안내 문구 노출, 지정 화면 복귀</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>결제 금액 검증</td><td>결제 API 자동 검증 없음</td><td>국제선 결제 전 reprice 호출, 변동 시 항목별 금액 안내·동의</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>TL 만료</td><td>제한 시간 중 자동 취소, Push 발송</td><td>기존 Push 처리 유지</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>VOID 차단</td><td>‘VOID 가능 시간 아님’ 해당 응답</td><td>지정 문구 alert</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>응답 스펙</td><td>차단 범위 확정 후 코드·상태·메시지·일정 공유</td><td>스펙 수령 후 분기 구현</td><td><span class="t tbd">미정</span></td></tr>
+</tbody></table>
+<div class="note">기기 시각 기준 사전 차단 시 기기 시각 오차, 경계 시각(23:49:59 등)에서 누아 판정과 불일치 → 응답 기준 분기 전제</div>
+</div></section>
+
+<section class="band" id="matrix"><div class="wrap">
+<h2>4. 기능별 처리 기준</h2>
+<p class="sub">기준: 제한 시간 중 누아 수신 요청</p>
+<table class="stack">
+<colgroup><col style="width:200px"><col><col><col style="width:130px"></colgroup>
+<thead><tr><th>기능 · API</th><th>제한 시간 중</th><th>네이버 FE</th><th>상태</th></tr></thead><tbody>
+<tr><td>항공편 검색 · AirShopping</td><td>허용</td><td>변경 없음</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>운임 상세 · OfferPrice</td><td>①안 차단 / ②안 허용</td><td>①안: 차단 응답 시 [M1]</td><td><span class="t tbd">네이버 선택</span></td></tr>
+<tr><td>예약 생성 · OrderCreate</td><td>차단</td><td>[M2], 재시도 분기</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>결제 · 발권</td><td>결제 승인 전 차단. 발권 실패 Push 없음</td><td>[M3], 결제 전 화면 복귀</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>23:50 이전 접수 발권</td><td>제한 시작 후에도 처리. 실패 시 기존 기준(결제 승인 취소 등)</td><td>기존 발권 결과 처리</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>VOID</td><td>‘VOID 가능 시간 아님’ 응답</td><td>alert [M4]</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>무료환불 대상 취소</td><td>판정 방식·자동 처리 범위 검토 중. 적용 전 1:1 문의 접수, 여행사가 요청 시각 기준 처리</td><td>적용 전 1:1 문의 경로</td><td><span class="t tbd">미정</span></td></tr>
+<tr><td>환불 요청</td><td>허용</td><td>변경 없음</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>재발행 요청</td><td>허용</td><td>변경 없음</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>환불·재발행 자동 처리 오류</td><td>재시도 없이 1:1 문의 안내</td><td>대상 오류 코드 수신 시 [M5]</td><td><span class="t tbd">코드 미정</span></td></tr>
+<tr><td>TL 만료 자동 취소</td><td>제한 시간 중에도 자동 취소, Push 발송</td><td>기존과 동일</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>reprice</td><td>제한 시간 중 허용 여부 원문 미기재</td><td>국제선 결제 전 호출</td><td><span class="t tbd">Q8</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="flow-a"><div class="wrap">
+<h2>5. 흐름 A. 운임 상세 → 예약 생성</h2>
+<p class="sub">①·②안 차이: OfferPrice 판단만. OrderCreate 판단은 공통</p>
+<div class="legend"><span><i style="border-color:currentColor"></i>네이버 FE</span><span><i style="background:var(--skyf);border-color:var(--sky)"></i>누아</span><span><i style="background:var(--orgf);border-color:var(--org)"></i>차단 응답</span><span><i style="border-color:var(--mute);border-radius:8px"></i>시작·종료</span></div>
+<figure><div id="fa"></div><figcaption>예) 23:49 OfferPrice 완료 → 23:51 OrderCreate 수신 시 차단. 오퍼 유효시간 내면 제한 종료 후 예약 재요청, 만료 시 검색부터 재진행</figcaption></figure>
+</div></section>
+
+<section class="band" id="flow-b"><div class="wrap">
+<h2>6. 흐름 B. 결제 → 발권</h2>
+<p class="sub">국제선 결제 전 금액 확인 필수. 결제 차단은 승인 전 처리 → 결제 미승인</p>
+<figure><div id="fb"></div><figcaption>23:50 이전 접수 발권: 제한 시간 중 계속 처리. 제한 시간 중 차단된 결제: 발권 실패 Push 미발송 → 결제 API 차단 응답 기준 처리</figcaption></figure>
+</div></section>
+
+<section class="band" id="flow-c"><div class="wrap">
+<h2>7. 흐름 C. 취소(VOID)·환불·재발행</h2>
+<p class="sub">좌: 예약 상세 “취소” 버튼(VOID) / 우: 환불·재발행 요청</p>
+<figure><div id="fc"></div><figcaption>무료환불 대상 취소: 판정 방식 확정 전까지 alert 대신 1:1 문의 접수, 여행사가 고객 요청 시각 기준 처리</figcaption></figure>
+</div></section>
+
+<section class="band" id="time"><div class="wrap">
+<h2>8. 경계 시각 예시</h2>
+<p class="sub">기준: 누아 수신 시각. 23:50 이전 시작 흐름도 다음 요청이 23:50 이후 수신되면 차단</p>
+<figure><div id="ft"></div></figure>
+<table class="stack gap">
+<colgroup><col style="width:36%"><col style="width:28%"><col></colgroup>
+<thead><tr><th>상황</th><th>결과</th><th>네이버 FE</th></tr></thead><tbody>
+<tr><td>23:49 OfferPrice 완료, 23:51 OrderCreate 수신</td><td>예약 차단(두 안 공통)</td><td>[M2]. 오퍼 유효 시 00:10 이후 재요청</td></tr>
+<tr><td>23:49 발권 요청 접수</td><td>제한 시간 중 계속 처리</td><td>기존 발권 결과 처리</td></tr>
+<tr><td>23:45 예약 생성(RESERVED), 00:05 결제 요청</td><td>결제 승인 전 차단</td><td>[M3], 결제 전 화면 복귀. TL 잔여 시 종료 후 재결제</td></tr>
+<tr><td>23:45 예약 생성, 00:15 결제 요청</td><td>결제 가능. 날짜 변경으로 금액 변동 가능</td><td>국제선 reprice, 변동 시 항목별 안내·동의</td></tr>
+<tr><td>제한 시간 중 TL 만료</td><td>예약 자동 취소</td><td>누아 Push 수신, 기존 처리</td></tr>
+</tbody></table>
+<div class="note w">23:50:00·00:10:00 정각 포함 여부 원문 미기재 → Q7 누아 확인 필요</div>
+</div></section>
+
+<section class="band" id="screens"><div class="wrap">
+<h2>9. 화면별 정의</h2>
+<h3>9-1. 운임 상세 (OfferPrice)</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col><col style="width:120px"></colgroup>
+<thead><tr><th>항목</th><th>①안</th><th>②안</th><th>상태</th></tr></thead><tbody>
+<tr><td>제한 시간 중 진입</td><td>차단 응답 → [M1]. 운임·규정 미표시</td><td>정상 표시</td><td><span class="t tbd">Q1</span></td></tr>
+<tr><td>안내 후 이동</td><td>검색 결과 복귀</td><td>-</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>제한 종료 후</td><td>재조회 시 정상 표시</td><td>-</td><td><span class="t ok">확정</span></td></tr>
+</tbody></table>
+<h3>9-2. 예약자·탑승객 정보 입력 → 예약 요청 (OrderCreate)</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col style="width:120px"></colgroup>
+<thead><tr><th>항목</th><th>정의</th><th>상태</th></tr></thead><tbody>
+<tr><td>차단 시</td><td>[M2] 노출</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>입력값</td><td>차단 후에도 유지, 종료 후 바로 재요청</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>재시도 기준</td><td>OfferPrice 응답 오퍼 유효시간. 제한 종료 시점 유효 → 재요청 / 만료 → 검색부터</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>오퍼 만료 안내</td><td>“선택한 운임의 유효시간이 지났어요. 항공편을 다시 검색해 주세요.” 후 검색 이동</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>날짜 변경 후 요청</td><td>오퍼 유효 + 제한 시간 외 → 자정 이후에도 OrderCreate 가능</td><td><span class="t ok">확정</span></td></tr>
+</tbody></table>
+<h3>9-3. 결제</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col style="width:120px"></colgroup>
+<thead><tr><th>항목</th><th>정의</th><th>상태</th></tr></thead><tbody>
+<tr><td>금액 확인</td><td>국제선 결제 요청 전 reprice 호출. 날짜 변경 여부 무관</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>금액 변동 시</td><td>운임·세금 등 항목별 금액 노출, 고객 동의 후 결제 [M6]</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>미동의 시</td><td>결제 미진행. TL까지 미결제 유지</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>결제 차단 시</td><td>[M3] 노출 후 결제 전 화면 복귀</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>차단 후 재결제</td><td>TL 잔여 시 제한 종료 후 결제 요청. 국제선은 reprice부터</td><td><span class="t ok">확정</span></td></tr>
+</tbody></table>
+<h3>9-4. 예약 상세</h3>
+<table class="stack">
+<colgroup><col style="width:140px"><col><col style="width:120px"></colgroup>
+<thead><tr><th>상태 · 동작</th><th>정의</th><th>상태</th></tr></thead><tbody>
+<tr><td>미결제(RESERVED)</td><td>제한 시작 전 생성 주문은 RESERVED로 전달. 결제 버튼 동작은 9-3과 동일</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>TL 만료</td><td>제한 시간 중 자동 취소, Push로 상태 반영</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>“취소” 버튼</td><td>VOID 차단 응답 시 [M4] alert</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>환불·재발행</td><td>제한 없이 접수. 자동 처리 오류 시 [M5]</td><td><span class="t tbd">코드 미정</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="msgs"><div class="wrap">
+<h2>10. 안내 문구</h2>
+<p class="sub">종료 시각 미확인 시 시각 없이 안내. 응답에 재시도 가능 시각 포함 시(Q3) 시각 표기로 변경 가능</p>
+<table class="stack">
+<colgroup><col style="width:56px"><col style="width:24%"><col style="width:16%"><col><col style="width:120px"></colgroup>
+<thead><tr><th>ID</th><th>노출 조건</th><th>방식</th><th>문구</th><th>상태</th></tr></thead><tbody>
+<tr><td>M1</td><td>①안, OfferPrice 차단 응답</td><td>네이버 결정</td><td>“현재 거래 제한 시간입니다. 잠시 후 다시 시도해 주세요.”</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>M2</td><td>OrderCreate 차단 응답</td><td>네이버 결정</td><td>“현재 거래 제한 시간입니다. 잠시 후 다시 시도해 주세요.”</td><td><span class="t pr">제안</span></td></tr>
+<tr><td>M3</td><td>결제 API 차단 응답</td><td>네이버 결정. 결제 전 화면 복귀</td><td>“현재 거래 제한 시간입니다. 잠시 후 다시 시도해 주세요.”</td><td><span class="t ok">원문 예시</span></td></tr>
+<tr><td>M4</td><td>23:50~00:10 “취소” 클릭 → ‘VOID 가능 시간 아님’ 응답</td><td>alert</td><td>“시스템 점검 중이에요 (23:50~00:10). 점검이 끝난 후 다시 시도해 주세요.”</td><td><span class="t ok">확정</span></td></tr>
+<tr><td>M5</td><td>제한 시간 중 환불·재발행 자동 처리 오류 코드</td><td>네이버 결정</td><td>1:1 문의 유도</td><td><span class="t tbd">미정</span></td></tr>
+<tr><td>M6</td><td>reprice 결과 금액 변동</td><td>항목별 금액 + 동의 버튼</td><td>변동 항목(운임·세금 등), 최종 금액</td><td><span class="t pr">문구 네이버</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="spec"><div class="wrap">
+<h2>11. 응답 스펙 (누아 작성 예정)</h2>
+<ul class="sub" style="color:inherit">
+<li>결제·발권, VOID 제한: 현재 오피스 설정으로 적용 가능</li>
+<li>예약 단계 차단(OfferPrice·OrderCreate): 선택 범위 기준 누아 추가 개발 필요</li>
+</ul>
+<table class="stack">
+<colgroup><col style="width:20%"><col style="width:14%"><col style="width:26%"><col><col style="width:16%"></colgroup>
+<thead><tr><th>API</th><th>HTTP 상태</th><th>응답 코드</th><th>메시지</th><th>재시도 가능 시각</th></tr></thead><tbody>
+<tr><td>OfferPrice (①안)</td><td>미정</td><td>미정</td><td>미정</td><td>검토 중</td></tr>
+<tr><td>OrderCreate</td><td>미정</td><td>미정</td><td>미정</td><td>검토 중</td></tr>
+<tr><td>결제</td><td>미정</td><td>제한 시간 전용 코드</td><td>미정</td><td>검토 중</td></tr>
+<tr><td>VOID</td><td>기존</td><td>‘VOID 가능 시간 아님’ 해당 코드</td><td>기존</td><td>-</td></tr>
+<tr><td>환불·재발행 오류</td><td>미정</td><td>확인 후 공유</td><td>미정</td><td>-</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="open"><div class="wrap">
+<h2>12. 미정·확인 필요</h2>
+<table class="stack">
+<colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:150px"><col style="width:180px"></colgroup>
+<thead><tr><th>ID</th><th>항목</th><th>결정 주체</th><th>영향 화면</th><th>현황</th></tr></thead><tbody>
+<tr><td>Q1</td><td>차단 범위: ①안(OfferPrice 포함) / ②안(OrderCreate부터)</td><td>네이버</td><td>운임 상세</td><td>회신 요청(누아 권고 ①안)</td></tr>
+<tr><td>Q2</td><td>단계별 응답 코드·HTTP 상태·메시지·재시도 안내 기준</td><td>누아</td><td>전체</td><td>Q1 확정 후 공유</td></tr>
+<tr><td>Q3</td><td>차단 응답에 재시도 가능 시각 포함</td><td>누아</td><td>M1~M3</td><td>검토 중</td></tr>
+<tr><td>Q4</td><td>무료환불 대상 판정 방식·자동 처리 범위</td><td>누아</td><td>예약 상세 취소</td><td>내부 검토 후 공유</td></tr>
+<tr><td>Q5</td><td>환불·재발행 자동 처리 오류 코드, 안내 기준</td><td>누아</td><td>예약 상세</td><td>확인 후 공유</td></tr>
+<tr><td>Q6</td><td>적용 일정</td><td>누아</td><td>전체</td><td>Q1 확정 후 공유</td></tr>
+<tr><td>Q7</td><td>23:50:00·00:10:00 정각 포함 여부</td><td>누아</td><td>전체</td><td>원문 미기재</td></tr>
+<tr><td>Q8</td><td>제한 시간 중 reprice 호출 허용 여부</td><td>누아</td><td>결제</td><td>원문 미기재</td></tr>
+<tr><td>Q9</td><td>제한 시간 중 주문 조회 등 조회 API 영향 여부</td><td>누아</td><td>예약 상세</td><td>원문 미기재</td></tr>
+<tr><td>Q10</td><td>국내선 결제 전 금액 확인 필요 여부</td><td>누아</td><td>결제</td><td>원문 국제선만 명시</td></tr>
+<tr><td>Q11</td><td>차단 시 입력값 유지, 복귀 화면, 노출 방식(alert·토스트·인라인)</td><td>네이버</td><td>운임 상세·예약·결제</td><td>9장 제안 참고</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+<h2>13. 네이버 FE 체크리스트</h2>
+<ul>
+<li>기기 시각 판정 없이 누아 차단 응답 코드로 분기</li>
+<li>①안 선택 시 OfferPrice 차단 응답 처리 [M1]</li>
+<li>OrderCreate 차단 응답 처리 [M2]: 입력값 유지, 오퍼 유효시간 기준 재요청·재검색 분기</li>
+<li>국제선 결제 전 reprice 호출, 금액 변동 시 항목별 안내·동의 [M6]</li>
+<li>결제 차단 응답 [M3]: 결제 전 화면 복귀. 발권 실패 Push 대기 없음</li>
+<li>VOID 차단 응답 [M4]: 지정 문구 alert</li>
+<li>환불·재발행 자동 처리 오류 코드 [M5]: 1:1 문의 연결</li>
+<li>TL 만료 Push: 제한 시간 중에도 수신, 기존 처리 유지</li>
+</ul>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+초안 v0.2 · 원문 “[협의] 거래제한 시간 대응안” v11 기준 · <span class="t pr">제안</span> 항목은 원문 외 내용으로 협의 전 미확정
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cls={fe:'n-fe',nu:'n-nu',bl:'n-bl',d:'n-d',t:'n-t'};
+function draw(el,id,W,H,label,N,E){
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  s+=E.map(e=>{
+    const pts=e.p.map(q=>q.join(',')).join(' ');
+    let t='';
+    if(e.l){const [x,y,a]=e.l;t=`<text x="${x}" y="${y}" font-size="12" text-anchor="${a||'middle'}" class="el">${esc(e.t)}</text>`}
+    return `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah-${id})"/>${t}`;
+  }).join('');
+  s+=N.map(n=>{
+    const [k,x,y,w,h,txt]=n;let sh;
+    if(k==='d')sh=`<polygon points="${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}" class="n-d" stroke-width="1.4"/>`;
+    else sh=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${k==='t'?h/2:6}" class="${cls[k]}" stroke-width="${k==='bl'?2:1.4}"/>`;
+    const L=txt.split('\n');
+    const tx=L.map((l,i)=>`<text x="${x}" y="${y+4+(i-(L.length-1)/2)*16}" font-size="12.5" text-anchor="middle"${k==='bl'?' font-weight="700"':''}>${esc(l)}</text>`).join('');
+    return sh+tx;
+  }).join('');
+  el.innerHTML=s+'</svg>';
+}
+draw(document.getElementById('fa'),'a',720,850,'운임 상세에서 예약 생성까지의 흐름. OfferPrice 차단은 1안에서만, OrderCreate 차단은 두 안 공통.',[
+ ['t',230,40,240,40,'항공편 검색 (AirShopping)'],
+ ['fe',230,115,240,46,'일정 선택\n운임 상세 요청 (OfferPrice)'],
+ ['d',230,210,260,96,'OfferPrice 수신 시각이\n제한 시간인가? (①안만)'],
+ ['bl',560,210,230,46,'누아: OfferPrice 차단 응답'],
+ ['fe',560,290,230,46,'운임 상세 단계에서\n제한 시간 안내 [M1]'],
+ ['t',560,365,230,40,'제한 종료 후 다시 조회'],
+ ['fe',230,310,240,40,'운임·규정 표시'],
+ ['fe',230,375,240,40,'예약자·탑승객 정보 입력'],
+ ['fe',230,440,240,40,'예약 요청 (OrderCreate)'],
+ ['d',230,535,260,96,'OrderCreate 수신 시각이\n제한 시간인가?'],
+ ['bl',560,535,230,46,'누아: OrderCreate 차단 응답'],
+ ['fe',560,615,230,46,'예약 단계에서\n제한 시간 안내 [M2]'],
+ ['d',560,710,230,90,'제한 종료 후에도\n오퍼 유효시간 내?'],
+ ['t',560,810,230,40,'예약 재요청 (OrderCreate)'],
+ ['t',230,810,240,40,'항공편 검색부터 다시'],
+ ['nu',230,632,240,40,'누아: 예약 생성 (RESERVED)'],
+ ['t',230,700,240,40,'결제 단계로 → 흐름 B']
+],[
+ {p:[[230,60],[230,92]]},
+ {p:[[230,138],[230,162]]},
+ {p:[[360,210],[445,210]],t:'예 (①안)',l:[402,200]},
+ {p:[[560,233],[560,267]]},
+ {p:[[560,313],[560,345]]},
+ {p:[[230,258],[230,290]],t:'아니오 / ②안',l:[240,278,'start']},
+ {p:[[230,330],[230,355]]},
+ {p:[[230,395],[230,420]]},
+ {p:[[230,460],[230,487]]},
+ {p:[[360,535],[445,535]],t:'예 (두 안 공통)',l:[402,525]},
+ {p:[[560,558],[560,592]]},
+ {p:[[560,638],[560,665]]},
+ {p:[[560,755],[560,790]],t:'예',l:[570,776,'start']},
+ {p:[[445,710],[400,710],[400,810],[350,810]],t:'아니오',l:[408,764,'start']},
+ {p:[[230,583],[230,612]],t:'아니오',l:[240,601,'start']},
+ {p:[[230,652],[230,680]]}
+]);
+draw(document.getElementById('fb'),'b',720,890,'결제 요청부터 발권까지의 흐름. 국제선은 reprice로 금액을 확인하고, 제한 시간 중 결제는 승인 전에 차단된다.',[
+ ['t',230,40,240,40,'결제 진입 (RESERVED · TL 이내)'],
+ ['d',230,125,200,70,'국제선인가?'],
+ ['fe',230,212,240,46,'reprice 호출\n/order/reshop/reprice'],
+ ['d',230,305,220,80,'금액이 달라졌나?'],
+ ['fe',560,305,230,46,'항목별 금액 안내 [M6]\n(운임·세금 등)'],
+ ['d',560,395,200,70,'고객 동의?'],
+ ['t',560,475,230,40,'결제 진행 안 함'],
+ ['fe',230,470,240,40,'결제 요청'],
+ ['d',230,570,260,96,'결제 요청 수신 시각이\n제한 시간인가?'],
+ ['bl',560,570,230,52,'누아: 결제 승인 전 차단\n(발권 실패 Push 없음)'],
+ ['fe',560,660,230,52,'안내 문구 [M3]\n결제 전 화면으로 복귀'],
+ ['d',560,755,200,70,'결제 시한(TL)\n남아 있나?'],
+ ['t',560,840,230,40,'제한 종료 후 재결제'],
+ ['t',230,840,240,48,'예약 자동 취소\n누아 → 네이버 Push'],
+ ['nu',230,670,240,40,'누아: 결제 승인 · 발권'],
+ ['t',230,745,240,52,'발권 완료\n(실패 시 기존 기준 후속 처리)']
+],[
+ {p:[[230,60],[230,90]]},
+ {p:[[130,125],[60,125],[60,470],[110,470]],t:'아니오',l:[66,115,'start']},
+ {p:[[230,160],[230,189]],t:'예',l:[240,178,'start']},
+ {p:[[230,235],[230,265]]},
+ {p:[[340,305],[445,305]],t:'예',l:[392,295]},
+ {p:[[560,328],[560,360]]},
+ {p:[[560,430],[560,455]],t:'아니오',l:[570,446,'start']},
+ {p:[[460,395],[400,395],[400,470],[350,470]],t:'예',l:[430,385]},
+ {p:[[230,345],[230,450]],t:'아니오',l:[240,400,'start']},
+ {p:[[230,490],[230,522]]},
+ {p:[[360,570],[445,570]],t:'예',l:[402,560]},
+ {p:[[560,596],[560,634]]},
+ {p:[[560,686],[560,720]]},
+ {p:[[560,790],[560,820]],t:'예',l:[570,808,'start']},
+ {p:[[460,755],[400,755],[400,840],[350,840]],t:'아니오',l:[408,800,'start']},
+ {p:[[230,618],[230,650]],t:'아니오',l:[240,637,'start']},
+ {p:[[230,690],[230,719]]}
+]);
+draw(document.getElementById('fc'),'c',900,380,'취소(VOID)는 제한 시간 중 차단되어 alert를 띄우고, 환불·재발행은 접수되며 자동 처리 오류 시 1:1 문의로 안내한다.',[
+ ['t',150,40,220,40,'“취소” 클릭 (VOID 요청)'],
+ ['d',150,135,200,76,'제한 시간인가?'],
+ ['t',385,135,140,40,'기존 VOID 처리'],
+ ['bl',150,232,220,52,'누아: ‘VOID 가능\n시간 아님’ 응답'],
+ ['fe',150,320,220,52,'alert 노출 [M4]\n시스템 점검 안내'],
+ ['t',610,40,220,40,'환불·재발행 요청'],
+ ['nu',610,115,220,46,'누아: 정상 접수\n(제한 시간 영향 없음)'],
+ ['d',610,215,220,80,'자동 처리 중\n오류 발생?'],
+ ['t',820,215,140,40,'자동 처리 완료'],
+ ['fe',610,320,220,52,'재시도 없이 1:1 문의 안내\n[M5] · 오류 코드 미정']
+],[
+ {p:[[150,60],[150,97]]},
+ {p:[[250,135],[315,135]],t:'아니오',l:[282,126]},
+ {p:[[150,173],[150,206]],t:'예',l:[160,192,'start']},
+ {p:[[150,258],[150,294]]},
+ {p:[[610,60],[610,92]]},
+ {p:[[610,138],[610,175]]},
+ {p:[[720,215],[750,215]],t:'아니오',l:[735,206]},
+ {p:[[610,255],[610,294]],t:'예',l:[620,277,'start']}
+]);
+document.querySelector('#fc svg').insertAdjacentHTML('afterbegin','<line x1="480" y1="10" x2="480" y2="370" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>');
+
+// 경계 시각 타임라인
+{
+ const X=m=>60+m*18; // m: 23:40부터 분
+ const ev=[
+  [9,'up','23:49','OfferPrice 완료','end',false],
+  [11,'up2','23:51','OrderCreate 도착 → 차단','start',true],
+  [9,'dn','23:49','발권 요청 접수 → 계속 처리','end',false],
+  [25,'dn','00:05','결제 요청 → 승인 전 차단','middle',true],
+  [31,'up','00:11','예약 재요청 (오퍼 유효 시)','start',false]
+ ];
+ let s='<svg viewBox="0 0 840 240" role="img" aria-label="23:40부터 00:20까지 타임라인. 23:50부터 00:10까지 제한 구간에 도착한 예약·결제 요청은 차단되고, 그 전 접수된 발권은 계속 처리된다." xmlns="http://www.w3.org/2000/svg">';
+ s+=`<rect x="${X(10)}" y="100" width="${X(30)-X(10)}" height="36" rx="4" class="n-bl" stroke-width="1.5"/>`;
+ s+=`<text x="${X(20)}" y="123" font-size="13" font-weight="700" text-anchor="middle">거래 제한 23:50 ~ 00:10</text>`;
+ s+=`<line x1="${X(0)}" y1="118" x2="${X(40)}" y2="118" stroke="currentColor" stroke-opacity=".35"/>`;
+ [[0,'23:40'],[10,'23:50'],[20,'00:00'],[30,'00:10'],[40,'00:20']].forEach(([m,t])=>{s+=`<line x1="${X(m)}" y1="96" x2="${X(m)}" y2="140" stroke="currentColor" stroke-opacity=".4"/><text x="${X(m)}" y="156" font-size="12" text-anchor="middle" class="el">${t}</text>`});
+ s+=`<text x="${X(20)}" y="92" font-size="11.5" text-anchor="middle" class="el">00:00 날짜 변경 · 금액 변동 가능</text>`;
+ ev.forEach(([m,pos,t,lab,anc,bad])=>{
+  const x=X(m),col=bad?'var(--org)':'currentColor';
+  const y0=pos==='dn'?140:100, y1=pos==='dn'?178:(pos==='up2'?40:62);
+  const ty=pos==='dn'?194:(pos==='up2'?24:46);
+  const dx=anc==='end'?-6:(anc==='start'?6:0);
+  s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${col}" stroke-width="1.5"/><circle cx="${x}" cy="${y1}" r="4" fill="${col}"/>`;
+  s+=`<text x="${x+dx}" y="${ty}" font-size="12.5" text-anchor="${anc}" font-weight="700">${esc(t)}</text><text x="${x+dx}" y="${ty+16}" font-size="12" text-anchor="${anc}">${esc(lab)}</text>`;
+ });
+ document.getElementById('ft').innerHTML=s+'</svg>';
+}
+}
+</script>
+</body>
+</html>
