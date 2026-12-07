@@ -7,8 +7,8 @@
 | 경로 | 내용 |
 | --- | --- |
 | `docs/index.html` | 문서 목록 |
-| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버 FE용), 초안 v0.4. 본문·흐름도 |
-| `docs/trade-restriction/content.json` | 같은 문서의 표 데이터 13개 |
+| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버용), 초안 v0.5. 본문·흐름도 |
+| `docs/trade-restriction/content.json` | 같은 문서의 표 데이터 11개 |
 | `docs/assets/table-render.js` | 표 데이터 → 표 렌더러 (공통 열 규칙) |
 | `schema/content.schema.json` | 표 데이터 스키마 |
 | `tests/docs.spec.ts` | Playwright 화면 검수 |
@@ -62,6 +62,8 @@ npm test
 
 - 열 폭은 열 종류로만 결정 → 문서 전체에서 같은 종류의 열이 같은 위치·폭으로 정렬
 - 셀 문자열: `` `코드` ``, 줄바꿈 `\n` 지원
+- 글머리 줄(`- `, `· `, `1. `, `①안: `)은 내어쓰기: 둘째 줄부터 본문 시작 위치에 맞춤
+- 정렬은 공백 반복이 아닌 구조(머리·본문 분리)로 처리 → PC·모바일 동일
 - 검사(`npm test`): 칸 수 = 열 수, 열 종류·배지 값, [M]·Q 참조 존재, 자리표시 1:1 대응, 실제 화면의 열 폭·시작/끝 위치 일치
 - `content.json`은 fetch로 읽으므로 파일을 더블클릭해 열면 표가 보이지 않음 → `npm run serve` 사용
 

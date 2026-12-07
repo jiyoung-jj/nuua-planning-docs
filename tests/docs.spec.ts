@@ -80,7 +80,7 @@ for (const p of pages) {
           await open(page, p.path);
           const r = await page.evaluate(() => {
             const as = [...document.querySelectorAll('nav.scroll a')].map((a) => a.getBoundingClientRect());
-            const c = document.querySelector('#summary .wrap')!.getBoundingClientRect();
+            const c = document.querySelector('#background .wrap')!.getBoundingClientRect();
             return { nl: as[0].left, nr: as[as.length - 1].right, cl: c.left, cr: c.right };
           });
           expect(Math.abs(r.nl - r.cl), `${width}px 왼쪽 끝`).toBeLessThanOrEqual(1);

@@ -4,18 +4,37 @@
   const COLUMN_WIDTH = { label: '160px', id: '64px', status: '136px', text: '' };
   const BADGE = { ok: 'ok', pr: 'pr', tbd: 'tbd' };
 
+  // 글머리로 보는 줄 머리: "- ", "· ", "1. ", "①안: " 등. 둘째 줄부터 본문 시작 위치에 맞춘다.
+  const MARKER = /^((?:[-•·]|\d+[.)]|[①-⑳][^:\s]*:)\s)(.*)$/;
+
+  const inline = (parent, line) => {
+    // `코드`만 지원. 나머지는 모두 텍스트로 넣는다.
+    line.split(/(`[^`]+`)/).forEach((part) => {
+      if (!part) return;
+      if (part.startsWith('`') && part.endsWith('`')) {
+        const c = document.createElement('code');
+        c.textContent = part.slice(1, -1);
+        parent.append(c);
+      } else parent.append(part);
+    });
+  };
+
   const text = (parent, value) => {
-    // `코드` 와 줄바꿈(\n)만 지원. 나머지는 모두 텍스트로 넣는다.
-    value.split('\n').forEach((line, i) => {
-      if (i) parent.append(document.createElement('br'));
-      line.split(/(`[^`]+`)/).forEach((part) => {
-        if (!part) return;
-        if (part.startsWith('`') && part.endsWith('`')) {
-          const c = document.createElement('code');
-          c.textContent = part.slice(1, -1);
-          parent.append(c);
-        } else parent.append(part);
-      });
+    const lines = value.split('\n');
+    if (lines.length === 1 && !MARKER.test(value)) return inline(parent, value);
+    lines.forEach((line) => {
+      const ln = document.createElement('span');
+      ln.className = 'ln';
+      const m = line.match(MARKER);
+      if (m && m[2]) {
+        ln.classList.add('hang');
+        const mk = document.createElement('span');
+        mk.textContent = m[1].trim();
+        const body = document.createElement('span');
+        inline(body, m[2]);
+        ln.append(mk, body);
+      } else inline(ln, line);
+      parent.append(ln);
     });
   };
 
