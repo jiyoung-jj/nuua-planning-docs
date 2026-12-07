@@ -7,8 +7,12 @@
 | 경로 | 내용 |
 | --- | --- |
 | `docs/index.html` | 문서 목록 |
-| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버 FE용), 초안 v0.2 |
-| `tests/docs.spec.ts` | Playwright 문서 검수 |
+| `docs/trade-restriction/index.html` | 거래 제한 시간(23:50~00:10) 대응 기획정의서 (네이버 FE용), 초안 v0.3. 본문·흐름도 |
+| `docs/trade-restriction/content.json` | 같은 문서의 표 데이터 14개 |
+| `docs/assets/table-render.js` | 표 데이터 → 표 렌더러 (공통 열 규칙) |
+| `schema/content.schema.json` | 표 데이터 스키마 |
+| `tests/docs.spec.ts` | Playwright 화면 검수 |
+| `tests/schema.spec.ts` | 표 데이터 스키마 검수 |
 | `.github/workflows/pages.yml` | 테스트 → GitHub Pages 배포 |
 
 원문: Confluence "[협의] 거래제한 시간 대응안" v11 (https://nuuainc.atlassian.net/wiki/x/jACMGg)
@@ -45,6 +49,22 @@ npm test
 - `noindex` 메타로 검색 노출만 차단, 접근 차단 아님
 - 외부 비공개가 필요하면 Enterprise 접근 제한 Pages 또는 사내 호스팅 검토
 
+## 표 데이터 스키마
+
+표 내용은 `content.json`에서만 수정합니다. HTML에는 `<div data-table="표 ID">` 자리표시만 둡니다.
+
+| 열 종류 | 폭 | 용도 |
+| --- | --- | --- |
+| `label` | 160px | 항목명 (첫 열) |
+| `id` | 64px | M1, Q1 등 식별자 (첫 열) |
+| `text` | 남는 폭 균등 분배 | 본문 |
+| `status` | 136px | 상태 배지 `{ "s": "ok·pr·tbd", "t": "표시 글자" }` 배열 |
+
+- 열 폭은 열 종류로만 결정 → 문서 전체에서 같은 종류의 열이 같은 위치·폭으로 정렬
+- 셀 문자열: `` `코드` ``, 줄바꿈 `\n` 지원
+- 검사(`npm test`): 칸 수 = 열 수, 열 종류·배지 값, [M]·Q 참조 존재, 자리표시 1:1 대응, 실제 화면의 열 폭·시작/끝 위치 일치
+- `content.json`은 fetch로 읽으므로 파일을 더블클릭해 열면 표가 보이지 않음 → `npm run serve` 사용
+
 ## 다음 할 일
 
-- 문서 스키마 정리: 표, 상태 배지(확정·제안·미정), 안내 문구(M), 확인 사항(Q), 흐름도 노드를 데이터로 분리하고 HTML은 렌더링만 담당
+- 흐름도 노드·엣지도 데이터로 분리
