@@ -58,8 +58,9 @@ td.c,th.c{text-align:center}
 .rec li{margin:2px 0}
 .top{display:grid;gap:20px}
 .kv{width:100%}
-nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
-nav.scroll a{color:var(--ink);text-decoration:none;font-size:13.5px;padding:5px 10px;border-radius:6px;border:1px solid var(--line)}
+nav.scroll{padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.navin{display:flex;gap:4px;max-width:1080px;margin:0 auto}
+nav.scroll a{flex:1 0 auto;text-align:center;white-space:nowrap;color:var(--ink);text-decoration:none;font-size:13px;padding:5px 6px;border-radius:6px;border:1px solid var(--line)}
 nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--sky);outline:none}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
 section{border-bottom:1px solid var(--line)}
@@ -106,7 +107,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:64px}
 </header>
 
 <nav class="scroll" aria-label="섹션">
-<a href="#summary">요약</a><a href="#scope">개요·용어</a><a href="#roles">역할 분담</a><a href="#matrix">기능별 기준</a><a href="#flow-a">흐름 A 예약</a><a href="#flow-b">흐름 B 결제</a><a href="#flow-c">흐름 C 취소·환불</a><a href="#time">경계 시각</a><a href="#screens">화면별 정의</a><a href="#msgs">안내 문구</a><a href="#spec">응답 스펙</a><a href="#open">미정 사항</a><a href="#check">FE 체크리스트</a>
+<div class="navin"><a href="#summary">요약</a><a href="#scope">개요·용어</a><a href="#roles">역할 분담</a><a href="#matrix">기능별 기준</a><a href="#flow-a">흐름 A 예약</a><a href="#flow-b">흐름 B 결제</a><a href="#flow-c">흐름 C 취소·환불</a><a href="#time">경계 시각</a><a href="#screens">화면별 정의</a><a href="#msgs">안내 문구</a><a href="#spec">응답 스펙</a><a href="#open">미정 사항</a><a href="#check">FE 체크리스트</a></div>
 </nav>
 
 <main>

@@ -73,6 +73,21 @@ for (const p of pages) {
         same(cols.filter((x) => x.last && x.type === 'status').map((x) => x.left), 'status 열 시작 위치');
       });
 
+      test('섹션 탭 줄 양 끝이 본문 폭과 일치', async ({ page }, info) => {
+        test.skip(info.project.name === 'mobile', '모바일은 탭 줄을 가로 스크롤');
+        for (const width of [1280, 1600]) {
+          await page.setViewportSize({ width, height: 800 });
+          await open(page, p.path);
+          const r = await page.evaluate(() => {
+            const as = [...document.querySelectorAll('nav.scroll a')].map((a) => a.getBoundingClientRect());
+            const c = document.querySelector('#summary .wrap')!.getBoundingClientRect();
+            return { nl: as[0].left, nr: as[as.length - 1].right, cl: c.left, cr: c.right };
+          });
+          expect(Math.abs(r.nl - r.cl), `${width}px 왼쪽 끝`).toBeLessThanOrEqual(1);
+          expect(Math.abs(r.nr - r.cr), `${width}px 오른쪽 끝`).toBeLessThanOrEqual(1);
+        }
+      });
+
       test('섹션 링크가 모두 본문을 가리킴', async ({ page }) => {
         await open(page, p.path);
         const missing = await page.$$eval('nav.scroll a', (as) =>
